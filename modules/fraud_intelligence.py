@@ -692,71 +692,6 @@ def detect_suspicious_patterns(df):
 # CHRONOLOGICAL TRAIN / TEST PREPARATION
 # ============================================================
 
-def prepare_time_based_split(df):
-
-    print("\n" + "=" * 55)
-    print("7. TIME-BASED DATASET SPLIT")
-    print("=" * 55)
-
-    # 80% earliest records for training,
-    # 20% latest records for testing.
-    # Do not split identical timestamps across sets.
-    data = df.sort_values(
-        ["timestamp", "transaction_id"],
-        kind="stable"
-    ).reset_index(drop=True)
-
-    target_index = int(len(data) * 0.8)
-
-    if target_index <= 0 or target_index >= len(data):
-        raise ValueError(
-            "Not enough records for chronological splitting"
-        )
-
-    cutoff_time = data.loc[
-        target_index, "timestamp"
-    ]
-
-    train_df = data[
-        data["timestamp"] < cutoff_time
-    ].copy()
-
-    test_df = data[
-        data["timestamp"] >= cutoff_time
-    ].copy()
-
-    if train_df.empty or test_df.empty:
-        raise ValueError(
-            "Unable to create nonempty time-based splits"
-        )
-
-    train_path = DATA_DIR / "train_data.csv"
-    test_path = DATA_DIR / "test_data.csv"
-
-    train_df.to_csv(train_path, index=False)
-    test_df.to_csv(test_path, index=False)
-
-    print("Training records:", len(train_df))
-    print("Testing records:", len(test_df))
-
-    print(
-        "Training fraud rate:",
-        f"{train_df['Class'].mean() * 100:.2f}%"
-    )
-
-    print(
-        "Testing fraud rate:",
-        f"{test_df['Class'].mean() * 100:.2f}%"
-    )
-
-    print("Training ends:", train_df["timestamp"].max())
-    print("Testing begins:", test_df["timestamp"].min())
-
-    print("\nFiles saved:")
-    print(train_path)
-    print(test_path)
-
-    return train_df, test_df
 
 
 # ============================================================
@@ -994,7 +929,6 @@ def run_intelligence():
 
     detect_suspicious_patterns(df)
 
-    prepare_time_based_split(df)
 
     print("\n" + "=" * 55)
     print("FRAUD INTELLIGENCE ANALYSIS COMPLETED!")
