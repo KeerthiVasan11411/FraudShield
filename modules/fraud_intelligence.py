@@ -15,10 +15,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 from backend.services.master_excel import MASTER as INPUT_PATH
 
-DATA_DIR = BASE_DIR / "data" / "fraud_intelligence"
 REPORT_DIR = get_report_dir("fraud_intelligence")
 
-DATA_DIR.mkdir(parents=True, exist_ok=True)
 REPORT_DIR = Path(REPORT_DIR)
 REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
