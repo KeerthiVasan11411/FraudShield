@@ -1,12 +1,7 @@
-# ==================================================
-# FRAUDSHIELD - SOFTWARE REQUIREMENTS
-# ==================================================
-
-# System prerequisites (install separately)
+# System prerequisites (installed separately)
 # Python 3.14.3 (64-bit)
-# Node.js 22 LTS (64-bit)
-# npm (included with Node.js)
-# SQLite (included with Python)
+# Node.js 22 LTS (64-bit), including npm
+# SQLite is included with Python
 
 # Backend and REST API
 fastapi==0.141.1
@@ -34,7 +29,4 @@ matplotlib==3.10.8
 # Time zone support
 tzdata==2025.3
 
-# Frontend dependencies
-# Defined in frontend/package.json
-# Locked in frontend/package-lock.json
-# Install using npm ci
+# Frontend: npm ci in frontend (package-lock.json)
