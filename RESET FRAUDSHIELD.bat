@@ -2,16 +2,22 @@
 setlocal
 cd /d "%~dp0"
 if /i not "%~nx0"=="RESET FRAUDSHIELD.bat" echo Running reset utility
-python -c "import sys,pathlib; s=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); exec(compile(s.split(chr(10)+'# PYTHON_PAYLOAD'+chr(10),1)[1],sys.argv[1],'exec'))" "%~f0"
-if errorlevel 1 echo Reset did not complete. Review the error before restarting.
+if not exist ".venv\Scripts\python.exe" (
+    echo Run SETUP FRAUDSHIELD.bat first.
+    pause
+    exit /b 1
+)
+".venv\Scripts\python.exe" -c "import sys,pathlib; s=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); exec(compile(s.split(chr(10)+'# PYTHON_PAYLOAD'+chr(10),1)[1],sys.argv[1],'exec'))" "%~f0"
+set "RESET_CODE=%ERRORLEVEL%"
+if not "%RESET_CODE%"=="0" echo Reset did not complete. Review the error before restarting.
 pause
-exit /b
+exit /b %RESET_CODE%
 # PYTHON_PAYLOAD
 import os, sqlite3, sys, tempfile, socket, shutil
 from pathlib import Path
 import csv
 root = Path.cwd().resolve()
-if root.name.lower() != 'fraud shield' or not (root/'backend/database.py').is_file():
+if not all((root/p).is_file() for p in ('backend/database.py','backend/main.py','backend/services/master_excel.py','frontend/package.json','requirements.txt')):
     raise SystemExit('Refusing: this is not Fraud Shield.')
 for port in (8000,5173):
     with socket.socket() as s:
@@ -37,6 +43,7 @@ try:
     before=db.stat().st_size
     if shutil.disk_usage(db.parent).free < 2*before:
         raise RuntimeError('Insufficient free disk space for safe database compaction.')
+    print('WARNING: This permanently deletes transactions, customers, predictions, cases and monitoring history.')
     print('Tables to clear:', ', '.join(sorted(tables)))
     if input('Permanent reset. Close Excel and all servers. Type RESET: ')!='RESET': raise SystemExit('Cancelled.')
     from backend.services.master_excel import MASTER_COLUMNS
